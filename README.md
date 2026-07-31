@@ -7,11 +7,11 @@ deterministic, consumer-driven job execution and coordination.
 ensuring atomicity, consistency and predictable behavior across distributed
 systems.
 
-Instead of treating jobs as transient messages, Omniq maintains explicit
+Instead of treating jobs as transient messages, OmniQ maintains explicit
 execution state and coordination primitives Redis, allowing consumers to
 safely manage retries, concurrency, ordering, and distributed processing.
 
-The system is language-agnostic, anabling producers and consumers written in diferrent languages to share the same execution model.
+The system is language-agnostic, enabling producers and consumers written in different languages to share the same execution model.
 
 Core project and protocol documentation:
 https://github.com/not-empty/omniq
@@ -96,7 +96,7 @@ Rejected:
   - Queue operations are executed atomically inside Redis using Lua
 - Consumer-driven processing:  
   - Workers control job reservation and execution lifecycle
-- Deterministc job state:
+- Deterministic job state:
   - Explicit handling of job states such as wait, active, failed, and completed
 - Grouped jobs with concurrency control:
   - FIFO ordering within groups and parallel execution across groups
@@ -117,7 +117,7 @@ of attempts.
 - Workers reserve job using a **lease** (temporary lock).
 - Execution confirmation (ack) or failure happens based on the handler 
 result.
-- Falied jobs are retried until the configured number of attempts is
+- Failed jobs are retried until the configured number of attempts is
 reached.
 
 ------------------------------------------------------------------------
@@ -149,7 +149,7 @@ jobId, err := client.Publish(omniq.PublishOpts {
 if err != nil {
 	log.Fatalf("failed to publish job: %v", err)
 }
-fmt.Println("Published JOb ID: ", jobId)	
+fmt.Println("Published Job ID: ", jobId)	
 ```
 
 ------------------------------------------------------------------------
@@ -157,13 +157,13 @@ fmt.Println("Published JOb ID: ", jobId)
 ## Consume Jobs
 
 ``` go
-err := client.Cosume(omniq.CosumeOpts {
+err := client.Consume(omniq.ConsumeOpts {
 	Queue: "demo",
-	Handler: func(stx omniq.JObCtx) {
+	Handler: func(ctx omniq.JobCtx) {
 		var payload struct {
 			Hello string `json:"hello"`
 		}
-		if err := ctx.DecodePayload(&payload); err != nill {
+		if err := ctx.DecodePayload(&payload); err != nil {
 			panic(err)
 		}
 		log.Println("Processing: ", payload.Hello)
@@ -175,7 +175,7 @@ if err != nil {
 ```
 **Handler behavior**
 - If the handler finishes normally, the jobs is considered **successfully executed**.
-- If a `panic(...)` accors, the job will be marked as **failed** and may 
+- If a `panic(...)` occurs, the job will be marked as **failed** and may 
 be retried.
 
 Handler context includes:
@@ -219,7 +219,7 @@ polling.
 # Administrative Operations !!!
 The following queue operations are supported atomically:
 
-## Retry a Falied Job
+## Retry a Failed Job
 
 ``` go
 err := client.RetryFailed("demo", "jobId")
@@ -265,7 +265,7 @@ completion.
 
 # Grouping (Group IDs - GID)
 Jobs can be published with a **GID** in order to:
-- Maintein FIFO ordering within a group
+- Maintain FIFO ordering within a group
 - Limit concurrency per group
 - Allow safe parallel execution between groups
 Jobs without a GID are executed fairly across queues.
@@ -372,7 +372,7 @@ func pauseExample(ctx omniq.JobCtx) {
 
 ## Best Practices
 1. Idempotent handlers: always consider unexpected re-executions.
-2. Monitoring leases and execution: poorly consigured lease durations may
+2. Monitoring leases and execution: poorly configured lease durations may
 cause duplication or timeouts.
 3. Redis sizing: adjust memory and persistence settings according to workload.
 
@@ -380,7 +380,7 @@ cause duplication or timeouts.
 
 ## Versioning and Compatibility
 Changes to the contract (OmniQ protocol) follow **Semantic Versioning**.
-Versions that intruduce incompatible contract changes require a major 
+Versions that introduce incompatible contract changes require a major 
 version increment, and clients must align with that version.
 
 ------------------------------------------------------------------------
