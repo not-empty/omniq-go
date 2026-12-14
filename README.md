@@ -31,12 +31,14 @@ We use minor versions in multiples of 10 to represent ecosystem milestones:
 * `v1.x.x` → OmniQ v1
 * `v1.20.x` → OmniQ v2
 * `v1.30.x` → OmniQ v3
+* `v1.40.x` → OmniQ v4
+* `v1.50.x` → OmniQ v5
 
 ### Recommendation
 
 We strongly advise locking your minor version to avoid unexpected behavior changes:
 
-go get github.com/not-empty/omniq-go@v1.30.0
+go get github.com/not-empty/omniq-go@v1.50.0
 
 ------------------------------------------------------------------------
 
